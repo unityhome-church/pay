@@ -1,0 +1,26 @@
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f1ec;color:#1f1d1a;padding:16px}
+.card{width:100%;max-width:480px;background:#fff;border-radius:16px;padding:28px 24px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8a6d3b}
+.lang{border:1px solid #d8d2c8;background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer}
+h1{margin:4px 0 6px;font-size:26px}
+.sub{margin:0 0 20px;color:#5c574f}
+.field{display:block;margin-bottom:16px}
+.field span{display:block;font-weight:600;margin-bottom:6px}
+.field input{width:100%;padding:12px;border:1px solid #d8d2c8;border-radius:10px;font-size:16px}
+.field input:focus{outline:2px solid #8a6d3b;border-color:transparent}
+.field small{display:block;color:#7a746b;margin-top:4px;font-size:13px}
+.check{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;font-size:14px}
+.check input{margin-top:3px;width:18px;height:18px;flex:none}
+.check a{color:#8a6d3b}
+.hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+#captcha{margin:8px 0}
+.note{font-size:13px;color:#5c574f;margin:12px 0}
+.error{background:#fdecea;color:#8a1c12;border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px}
+.fallback{display:block;text-align:center;margin:8px 0;color:#8a6d3b;font-weight:600}
+.submit{width:100%;padding:14px;border:0;border-radius:10px;background:#1f1d1a;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.submit:disabled{opacity:.6;cursor:wait}
+footer{margin-top:20px;font-size:12px;color:#9a948a;text-align:center}
+.doc{max-width:720px}.doc h2{font-size:18px;margin-top:20px}

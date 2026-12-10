@@ -1,0 +1,4 @@
+{
+  "private": true,
+  "devDependencies": { "playwright-core": "1.58.0" }
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src https://script.google.com https://script.googleusercontent.com; style-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+  <title>Unity Home — client details</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card">
+    <header class="top">
+      <span class="kicker" data-i18n="kicker">Unity Home</span>
+      <button type="button" id="lang" class="lang" data-i18n="lang_switch">Українська</button>
+    </header>
+    <h1 data-i18n="title">Your details</h1>
+    <p class="sub" data-i18n="subtitle"></p>
+
+    <form id="form" novalidate>
+      <label class="field">
+        <span data-i18n="full_name">Full name</span>
+        <input id="full_name" name="full_name" type="text" autocomplete="name" maxlength="120" required>
+        <small data-i18n="full_name_hint"></small>
+      </label>
+      <label class="field">
+        <span data-i18n="email">Email address</span>
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      </label>
+
+      <!-- Honeypot: hidden from people, bots tend to fill it. -->
+      <div class="hp" aria-hidden="true">
+        <label>Website <input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></label>
+      </div>
+
+      <label class="check"><input id="consent_service" type="checkbox" required><span data-i18n-html="consent_service"></span></label>
+      <label class="check"><input id="consent_data" type="checkbox" required><span data-i18n-html="consent_data"></span></label>
+
+      <div id="captcha"></div>
+
+      <p class="note" data-i18n="redirect_note"></p>
+      <div id="error" class="error" role="alert" hidden></div>
+      <a id="fallback" class="fallback" hidden data-i18n="continue_anyway"></a>
+      <button id="submit" class="submit" type="submit" data-i18n="submit">Continue to payment</button>
+    </form>
+    <footer data-i18n="footer"></footer>
+  </main>
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
