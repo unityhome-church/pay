@@ -19,6 +19,7 @@ h1{margin:4px 0 6px;font-size:26px}
 #captcha{margin:8px 0}
 .note{font-size:13px;color:#5c574f;margin:12px 0}
 .error{background:#fdecea;color:#8a1c12;border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px}
+[hidden]{display:none !important}
 .fallback{display:block;text-align:center;margin:8px 0;color:#8a6d3b;font-weight:600}
 .submit{width:100%;padding:14px;border:0;border-radius:10px;background:#1f1d1a;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
 .submit:disabled{opacity:.6;cursor:wait}
