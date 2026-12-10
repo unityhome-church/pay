@@ -103,16 +103,15 @@
     });
   }
 
-  // Fire-and-forget: asks the Apps Script to mail the saved submission. Survives the page navigation;
-  // if it is lost anyway, the retryPendingEmails() trigger sends the mail within minutes.
+  // Fire-and-forget: asks the Apps Script to mail the saved submission. `keepalive` lets it survive the
+  // page navigation; if it is lost anyway, the retryPendingEmails() trigger sends the mail within minutes.
+  // No sendBeacon: it always sends cookies, and live test showed beacon requests from a browser signed in
+  // to Google never reached doPost. credentials:'omit' is the same mode as the (working) submit request.
   function notifyLater(sid) {
     var body = JSON.stringify({ action: 'notify', submission_id: sid });
     try {
-      if (navigator.sendBeacon && navigator.sendBeacon(CFG.APPS_SCRIPT_URL, new Blob([body], { type: 'text/plain;charset=utf-8' }))) return;
-    } catch (e) {}
-    try {
       fetch(CFG.APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', keepalive: true, credentials: 'omit',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body });
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body }).catch(function () {});
     } catch (e) {}
   }
 

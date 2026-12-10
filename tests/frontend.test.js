@@ -16,7 +16,10 @@ function serve() {
       const p = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/$/, '/index.html'));
       if (!p.startsWith(ROOT) || !fs.existsSync(p)) { rsp.writeHead(404); return rsp.end(); }
       let body = fs.readFileSync(p);
-      if (p.endsWith('config.js')) body = Buffer.from(body.toString().replace('REPLACE_WITH_WEB_APP_URL', 'https://script.google.com/macros/s/TEST/exec'));
+      // Never hit the real deployment or Cloudflare from tests: mocked Apps Script URL, Turnstile off.
+      if (p.endsWith('config.js')) body = Buffer.from(body.toString()
+        .replace(/APPS_SCRIPT_URL:\s*'[^']*'/, "APPS_SCRIPT_URL: 'https://script.google.com/macros/s/TEST/exec'")
+        .replace(/TURNSTILE_SITEKEY:\s*'[^']*'/, "TURNSTILE_SITEKEY: ''"));
       rsp.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' });
       rsp.end(body);
     }).listen(0, () => res(s));

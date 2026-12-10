@@ -52,6 +52,7 @@ function doPost(e) {
     var d;
     try { d = JSON.parse(raw); } catch (err) { return json_({ ok: false, error: 'bad_request' }); }
     if (!d || typeof d !== 'object' || !validSid_(d.submission_id)) return json_({ ok: false, error: 'bad_request' });
+    ensureTriggers_();
     if (d.action === 'notify') return json_(notifyBySid_(String(d.submission_id)));
     return json_(submit_(d));
   } catch (err) {
@@ -329,6 +330,28 @@ function purgeSheet_(name, headers, days) {
   }
 }
 
+// ---------- triggers ----------
+// Installed by setup(), and self-installed on the first web request if setup() was never run
+// (the background mail retry must not depend on a manual step being remembered).
+function installTriggers_() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    var f = t.getHandlerFunction();
+    if (f === 'retryPendingEmails' || f === 'purgeExpired') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('retryPendingEmails').timeBased().everyMinutes(5).create();
+  ScriptApp.newTrigger('purgeExpired').timeBased().everyDays(1).atHour(3).create();
+  PropertiesService.getScriptProperties().setProperty('TRIGGERS_INSTALLED', '1');
+}
+
+function ensureTriggers_() {
+  if (PropertiesService.getScriptProperties().getProperty('TRIGGERS_INSTALLED') === '1') return;
+  try {
+    withLock_(function () {
+      if (PropertiesService.getScriptProperties().getProperty('TRIGGERS_INSTALLED') !== '1') installTriggers_();
+    });
+  } catch (err) { console.error(err && err.stack || err); }   // never blocks saving a submission
+}
+
 // ---------- manual helper (run once from the editor) ----------
 function setup() {
   sheet_(CFG.SHEET_OK, HEADERS_OK);
@@ -339,11 +362,6 @@ function setup() {
   required.forEach(function (k) {
     if (!p.getProperty(k)) throw new Error('Set ' + k + ' in Project Settings → Script properties, then run setup() again.');
   });
-  ScriptApp.getProjectTriggers().forEach(function (t) {
-    var f = t.getHandlerFunction();
-    if (f === 'retryPendingEmails' || f === 'purgeExpired') ScriptApp.deleteTrigger(t);
-  });
-  ScriptApp.newTrigger('retryPendingEmails').timeBased().everyMinutes(5).create();
-  ScriptApp.newTrigger('purgeExpired').timeBased().everyDays(1).atHour(3).create();
+  installTriggers_();
   MailApp.getRemainingDailyQuota();   // makes the editor request the mail permission during setup
 }

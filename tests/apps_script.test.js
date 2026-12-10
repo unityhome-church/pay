@@ -35,6 +35,8 @@ function makeEnv(props, opts) {
   const cache = {};
   const quota = { left: opts.quota == null ? 100 : opts.quota };
   const lockState = { held: false, refused: 0 };   // one script-wide mutex, like ScriptLock
+  const triggers = [];
+  props = props ? { ...props } : {};
   const ctx = {
     console: { error() {}, log() {} },
     LockService: { getScriptLock: () => ({
@@ -42,7 +44,13 @@ function makeEnv(props, opts) {
       releaseLock: () => { lockState.held = false; },
     }) },
     CacheService: { getScriptCache: () => ({ get: k => cache[k] || null, put: (k, v) => { cache[k] = v; } }) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: k => (props || {})[k] || null }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => (props || {})[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
+    ScriptApp: {
+      getProjectTriggers: () => triggers.slice(),
+      deleteTrigger: t => triggers.splice(triggers.indexOf(t), 1),
+      newTrigger: fn => { const b = { timeBased: () => b, everyMinutes: () => b, everyDays: () => b, atHour: () => b,
+        create: () => triggers.push({ getHandlerFunction: () => fn }) }; return b; },
+    },
     SpreadsheetApp: { getActiveSpreadsheet: () => ({
       getSheetByName: n => sheets[n] || null,
       insertSheet: n => (sheets[n] = makeSheet(hooks)),
@@ -71,7 +79,7 @@ function makeEnv(props, opts) {
   const post = obj => JSON.parse(ctx.doPost({ postData: { contents: typeof obj === 'string' ? obj : JSON.stringify(obj) } }).body);
   const notify = sid => post({ action: 'notify', submission_id: sid });
   const dataRows = () => (sheets.Submissions ? sheets.Submissions.rows.slice(1) : []);
-  return { ctx, sheets, mails, verifyCalls, post, notify, dataRows, lockState, hooks, quota };
+  return { ctx, sheets, mails, verifyCalls, post, notify, dataRows, lockState, hooks, quota, triggers, props };
 }
 
 const HEADERS = (() => { const c = {}; vm.createContext(c); vm.runInContext(SRC, c); return c.HEADERS_OK || []; })();
@@ -283,6 +291,24 @@ test('REGRESSION: retry job delivers an old pending row beyond the newest 2000 r
   assert.ok(e.mails[0].body.includes(old.submission_id));
   assert.strictEqual(e.dataRows()[0][ST()], 'sent');
   assert.deepStrictEqual(e.post(old), { ok: true, duplicate: true }, 'old submission_id is still recognised');
+});
+
+test('LIVE REGRESSION: setup() never run → first web request installs the triggers, exactly once', () => {
+  const e = makeEnv(PROPS);
+  assert.strictEqual(e.triggers.length, 0);
+  e.post(base());
+  const fns = e.triggers.map(t => t.getHandlerFunction()).sort();
+  assert.deepStrictEqual(fns, ['purgeExpired', 'retryPendingEmails']);
+  e.post(base()); e.notify('aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee');
+  assert.strictEqual(e.triggers.length, 2, 'not re-installed');
+  assert.strictEqual(e.lockState.held, false);
+});
+
+test('setup() does not duplicate self-installed triggers', () => {
+  const e = makeEnv(PROPS);
+  e.post(base());
+  e.ctx.setup();
+  assert.strictEqual(e.triggers.length, 2);
 });
 
 // ---- purge / concurrency ----
