@@ -2,7 +2,7 @@
 // never put secrets (passwords, tokens, Turnstile *secret* key) in this file.
 window.UNITYHOME_CONFIG = {
   // Web app URL from Apps Script: Deploy → Manage deployments → Web app URL (ends with /exec).
-  APPS_SCRIPT_URL: 'REPLACE_WITH_WEB_APP_URL',
+  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbxmFPfFU8KlnNePHxijAKqD8Nnt9tRK52OUUNnOkPaDdIa5fcDiUsjWqrXm2gLMP6BAvA/exec',
 
   // Existing monobank self-service checkout page.
   PAY_URL: 'https://pay.mbnk.biz/mVUIXhkRVYf3',
@@ -20,7 +20,7 @@ window.UNITYHOME_CONFIG = {
   // Cloudflare Turnstile site key (public). REQUIRED in production: the Apps Script refuses
   // submissions without a valid token unless ALLOW_NO_CAPTCHA=true (test only).
   // The matching secret goes to Apps Script → Script properties → TURNSTILE_SECRET.
-  TURNSTILE_SITEKEY: '',
+  TURNSTILE_SITEKEY: '0x4AAAAAAGpq3fmew0SYol3A',
 
   // Default interface language: 'en' or 'uk'.
   DEFAULT_LANG: 'en',
